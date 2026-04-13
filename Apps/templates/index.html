@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI SOC Dashboard - IDS</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #0b1220;
+            color: #ffffff;
+        }
+
+        .header {
+            padding: 15px;
+            background: #111a2e;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .container {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+        }
+
+        .card {
+            flex: 1;
+            background: #111a2e;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .attack {
+            color: red;
+        }
+
+        .normal {
+            color: lightgreen;
+        }
+
+        .main {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+        }
+
+        .panel {
+            flex: 1;
+            background: #111a2e;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            background: #0b1220;
+            border: 1px solid #333;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #1f6feb;
+            border: none;
+            color: white;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th, td {
+            border: 1px solid #333;
+            padding: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    🛡️ AI SOC Dashboard - Intrusion Detection System
+</div>
+
+<!-- STATS -->
+<div class="container">
+    <div class="card">
+        <h3>Total Traffic</h3>
+        <h2>{{ stats.total }}</h2>
+    </div>
+
+    <div class="card attack">
+        <h3>Attacks</h3>
+        <h2>{{ stats.attack }}</h2>
+    </div>
+
+    <div class="card normal">
+        <h3>Normal</h3>
+        <h2>{{ stats.normal }}</h2>
+    </div>
+</div>
+
+<!-- MAIN SECTION -->
+<div class="main">
+
+    <!-- INPUT PANEL -->
+    <div class="panel">
+        <h3>Network Feature Input</h3>
+
+        <form action="/predict" method="post">
+
+            <input name="f1" placeholder="Duration">
+            <input name="f2" placeholder="Src Bytes">
+            <input name="f3" placeholder="Dst Bytes">
+            <input name="f4" placeholder="Count">
+            <input name="f5" placeholder="Service Count">
+            <input name="f6" placeholder="Serror Rate">
+            <input name="f7" placeholder="Srv Serror Rate">
+
+            <button type="submit">Analyze Traffic</button>
+        </form>
+
+        <h3 style="margin-top:10px;">
+            {{ prediction_text }}
+        </h3>
+    </div>
+
+    <!-- LOG PANEL -->
+    <div class="panel">
+        <h3>Live SOC Logs</h3>
+
+        <table>
+            <tr>
+                <th>Result</th>
+                <th>Confidence</th>
+            </tr>
+
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.result }}</td>
+                <td>{{ log.confidence }}%</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+
+<!-- CHART -->
+<div class="panel" style="margin:15px;">
+    <h3>Traffic Overview</h3>
+    <canvas id="chart"></canvas>
+</div>
+
+<script>
+const ctx = document.getElementById('chart');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Total', 'Attack', 'Normal'],
+        datasets: [{
+            label: 'Network Traffic',
+            data: [{{ stats.total }}, {{ stats.attack }}, {{ stats.normal }}],
+            backgroundColor: ['#1f6feb', 'red', 'green']
+        }]
+    }
+});
+</script>
+
+</body>
+</html>
